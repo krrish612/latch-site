@@ -1,31 +1,84 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-plex-sans), sans-serif;
+  --font-mono: var(--font-plex-mono), monospace;
 }
 
 @theme {
-  --color-ground: #0f1011;
-  --color-panel: #16181a;
-  --color-line: #2c2f32;
-  --color-ink: #ecebe7;
-  --color-muted: #a3a5a3;
-  --color-accent: #e3b341;
-  --color-bad: #f0857a;
+  --color-*: initial;
+  --color-paper: #f4f1ea;
+  --color-wash: #ece8df;
+  --color-ink: #141413;
+  --color-muted: #57534a;
+  --color-rule: #d2ccc0;
+  --color-signal: #b83227;
+  --color-pass: #1b5e3f;
+  --color-code-dim: #9c9689;
+  --color-code-string: #e27d60;
+  --color-code-keyword: #8cb388;
+  --color-code-number: #e0b46e;
 }
 
 html {
-  color-scheme: dark;
-  scroll-padding-top: 1rem;
+  color-scheme: light;
+  scroll-padding-top: 3.5rem;
+  scrollbar-color: var(--color-muted) var(--color-paper);
 }
 
 ::selection {
-  background: var(--color-accent);
-  color: var(--color-ground);
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .plate :focus-visible {
+    outline-color: var(--color-wash);
+    outline-offset: -4px;
+  }
+  a,
+  button,
+  tr {
+    transition: color 140ms ease-out, background-color 140ms ease-out, opacity 140ms ease-out,
+      text-decoration-color 140ms ease-out;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  pre {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-muted) transparent;
+  }
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-muted);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  &:hover {
+    text-decoration-color: var(--color-signal);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a,
+  button,
+  tr {
+    transition: none !important;
+  }
 }

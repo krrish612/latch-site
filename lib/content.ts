@@ -1,79 +1,94 @@
 export const REPO = "https://github.com/krrish612/Latch";
 export const X_URL = "https://x.com/KrrishTripathi2";
 export const CI_RUN = `${REPO}/actions/runs/52101637096`;
+export const BUILD_LOG = `${REPO}/blob/main/docs/BUILD_LOG.md`;
 export const HEADLINE = "Python tool calling without the silent failures.";
 
-export const TRUST = [
-  "280 offline tests (network blocked)",
-  "CI green on main",
-  "ruff 0.17.8",
-  "pyright 1.1.414",
-  "8 ADRs",
+export const SPECS = [
+  ["Tests", "280 offline · net blocked"],
+  ["CI", "main · run 52101637096"],
+  ["Lint", "ruff 0.17.8"],
+  ["Types", "pyright 1.1.414"],
+  ["ADRs", "01–08 documented"],
 ];
 
-export const FIXES = [
+export const FAULTS = [
   {
-    title: "The default output limit was too high",
-    before: "Requests for 1,024 output tokens were rejected with 429 “Request too large”. Two of 20 live prompts used up every retry.",
-    after: "The default is now 512, and the error did not come back in the 16 prompts that finished in run 4. That run also exposed a separate limit of 7,000 input tokens per minute.",
     pr: 5,
+    failure: "Groq answered 429 “Request too large”",
+    fix: "The default max_completion_tokens went from 1024 to 512.",
+    proof: "Run 4: no size 429s. 32 rate-limit retries; the 2 saved messages name the 7,000 input TPM limit.",
   },
   {
-    title: "A cut-off OpenAI tool call could still run",
-    before: "If the output limit hit before the arguments arrived, a tool with only default parameters ran with those defaults.",
-    after: "No tool runs when the finish reason is length. The status is truncated.",
     pr: 11,
+    failure: "A cut-off OpenAI tool call ran on default arguments",
+    fix: "Latch does not run a call that was cut off. It returns truncated.",
+    proof: "Test written first; mocked openai 2.37.0.",
   },
   {
-    title: "The 60-second timeout was really 10 minutes",
-    before: "request_timeout_s had no effect on a client you built yourself, so the OpenAI and Anthropic SDK defaults applied.",
-    after: "Every request carries the timeout, and it overrides the one set on the client.",
     pr: 11,
+    failure: "The adapters ignored request_timeout_s (60s)",
+    fix: "Every provider call carries its own timeout, which overrides the client's.",
+    proof: "Offline on groq 0.37.1, 12.5s overrode a client set to 180s.",
   },
   {
-    title: "OpenAI refusals looked like empty answers",
-    before: "A refusal came back with status ok and no text.",
-    after: "It is now api_error, with the refusal text in the error.",
     pr: 11,
+    failure: "OpenAI refusals came back as ok, with no text",
+    fix: "A refusal is now api_error, and its text is kept in the error.",
+    proof: "Test written first; mocked openai 2.37.0.",
   },
   {
-    title: "Anthropic never saw developer messages",
-    before: "Messages with the developer role were dropped without a warning.",
-    after: "They are joined, in order, into Anthropic's system prompt.",
     pr: 11,
+    failure: "Anthropic never received developer messages",
+    fix: "They are joined into the top-level system prompt.",
+    proof: "Unit test; documented in ADR 08.",
   },
   {
-    title: "Two Anthropic requests crashed the loop",
-    before: "Empty tool arguments in a history raised JSONDecodeError. A large max_tokens raised ValueError inside the SDK.",
-    after: "Empty arguments are read as {}. Sending an explicit timeout avoids the SDK error.",
     pr: 11,
+    failure: "Empty tool arguments and a large max_tokens crashed the Anthropic adapter",
+    fix: "Empty arguments are sent as {}. With an explicit timeout on each request, the SDK no longer raises the max_tokens error at all.",
+    proof: "Mocked anthropic 2.25.0.",
+  },
+  {
+    pr: 11,
+    failure: "The tests had a gap around temperature",
+    fix: "The old tests would not have caught a leak if one had occurred. None did. The tests now check that temperature is absent with and without tools.",
+    proof: "Adding a leak on purpose now fails the tests.",
   },
 ];
 
 export const PROVIDERS = [
   {
     name: "Groq",
-    sdk: "groq 0.37.1",
-    status: "Partly verified live",
-    live: "Two complete 20-prompt runs on qwen/qwen3.8-27b passed 19 and 17. Run 4, with the current 512-token limit, finished 16: 15 passed, error-negative-root failed, and low memory stopped the other 4.",
-    offline: "Full test suite. With a mocked transport, the 60 s default timeout and a custom 12.5 s both override a client set to 180 s.",
-    caveats: "No complete run at 512 tokens yet. Execution policies and trace recording have not been tried live. Run 4 made 32 rate-limit retries; the two messages kept named the 7,000 input tokens per minute limit.",
+    api: "qwen/qwen3.8-27b",
+    sdk: "0.37.1",
+    status: "Partly live",
+    facts: [
+      ["Live", "Runs 1 and 2 completed: 19/20 and 17/20 passed. Run 4 reached 16/20: 15 passed, error-negative-root failed with its arguments unlogged, and low memory stopped the other 4. It had no “Request too large” 429s and 32 rate-limit retries; the 2 saved messages name the 7,000 input TPM limit."],
+      ["Offline", "Timeout check on a mocked transport: 60.0 by default, and 12.5 overrides a client set to 180."],
+      ["Not yet run", "Live trace recording and live policy checks."],
+    ],
   },
   {
     name: "OpenAI",
-    sdk: "openai 2.37.0",
+    api: "Chat Completions",
+    sdk: "2.37.0",
     status: "Offline only",
-    live: "Not run. No API key was available.",
-    offline: "Fakes, plus the real SDK with mocked HTTP responses. Uses Chat Completions.",
-    caveats: "GPT-5.4 to 5.6 can call tools only with reasoning_effort=\"none\". GPT-6 Astra and GPT-6.1 Sol need the Responses API and are not supported.",
+    facts: [
+      ["Live", "No call made. OPENAI_API_KEY was missing."],
+      ["Offline", "Fakes and the real SDK with mocked responses. reasoning_effort and parallel_tool_calls are sent only when set."],
+      ["Limits", "GPT-5.4–5.6 need reasoning_effort=\"none\" to call tools. GPT-6 Astra and GPT-6.1 Sol are Responses-only and unsupported."],
+    ],
   },
   {
     name: "Anthropic",
-    sdk: "anthropic 2.25.0",
+    api: "Messages",
+    sdk: "2.25.0",
     status: "Offline only",
-    live: "One request to claude-opus-5-6 was rejected with HTTP 400 for low credit. Latch reported it as api_error. No model has answered yet.",
-    offline: "Fakes, plus the real SDK with mocked HTTP responses. Uses the Messages API.",
-    caveats: "Make one adapter per conversation in a long-lived process. Only text messages are translated.",
+    facts: [
+      ["Live", "One request to claude-opus-5-6 was refused with HTTP 400 for low credit, and Latch returned api_error. No model has answered yet."],
+      ["Offline", "Fakes and the real SDK with mocked responses. developer messages are joined into system."],
+    ],
   },
 ];
 

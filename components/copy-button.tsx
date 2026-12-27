@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function CopyButton({ text }: { text: string }) {
+export function CopyButton({ text, what, className = "" }: { text: string; what: string; className?: string }) {
   const [label, setLabel] = useState("Copy");
 
   async function copy() {
@@ -10,18 +10,15 @@ export function CopyButton({ text }: { text: string }) {
       await navigator.clipboard.writeText(text);
       setLabel("Copied");
     } catch {
-      setLabel("Copy failed");
+      setLabel("Failed");
     }
-    setTimeout(() => setLabel("Copy"), 2000);
+    setTimeout(() => setLabel("Copy"), 1500);
   }
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className="min-h-10 shrink-0 cursor-pointer rounded border border-line px-3 text-sm text-muted hover:border-muted hover:text-ink"
-    >
+    <button type="button" onClick={copy} className={`label min-h-11 min-w-20 shrink-0 px-4 ${className}`}>
       <span aria-live="polite">{label}</span>
+      <span className="sr-only"> {what}</span>
     </button>
   );
 }
