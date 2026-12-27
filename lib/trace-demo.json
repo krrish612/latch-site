@@ -1,0 +1,150 @@
+{
+  "trace": {
+    "version": 1,
+    "settings": {
+      "model": "qwen/qwen3.8-27b",
+      "max_turns": 8,
+      "temperature": 0.0,
+      "max_completion_tokens": 512,
+      "tool_timeout_s": 5.0,
+      "batch_deadline_s": 15.0,
+      "max_workers": 8,
+      "max_retries": 5,
+      "backoff_base_s": 1.0,
+      "backoff_cap_s": 30.0,
+      "max_retry_after_s": 60.0,
+      "request_timeout_s": 60.0
+    },
+    "tools": {
+      "get_weather": {
+        "definition": {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "description": "Get the current weather for a city.",
+            "parameters": {
+              "additionalProperties": false,
+              "properties": {
+                "city": {
+                  "description": "City name, e.g. \"Paris\" or \"New York\".",
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "unit": {
+                  "default": "celsius",
+                  "description": "Temperature unit for the result.",
+                  "enum": [
+                    "celsius",
+                    "fahrenheit"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "city"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "policies": {
+          "timeout_s": null,
+          "concurrency": "parallel",
+          "sync_group": null,
+          "cache": false,
+          "max_calls": null,
+          "requires_approval": false
+        }
+      }
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use tools for weather."
+      },
+      {
+        "role": "user",
+        "content": "What's the weather in Paris and Atlantis? My key is [REDACTED]."
+      }
+    ],
+    "turns": [
+      {
+        "response": {
+          "content": null,
+          "finish_reason": "tool_calls",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "get_weather",
+              "arguments": "{\"city\": \"Paris\"}"
+            },
+            {
+              "id": "call_2",
+              "name": "get_weather",
+              "arguments": "{\"city\": \"Atlantis\"}"
+            }
+          ]
+        },
+        "retry_waits": [
+          2.0
+        ],
+        "approvals": [],
+        "outcomes": [
+          {
+            "tool_call_id": "call_1",
+            "name": "get_weather",
+            "content": "{\"city\": \"Paris\", \"temperature\": 18.0, \"unit\": \"celsius\", \"condition\": \"cloudy\"}",
+            "is_error": false,
+            "duration_s": 0.001
+          },
+          {
+            "tool_call_id": "call_2",
+            "name": "get_weather",
+            "content": "{\"error\": \"No weather data for 'Atlantis'. Known cities: Paris, Tokyo, London, New York, Sydney, Mumbai.\"}",
+            "is_error": true,
+            "duration_s": 0.0002
+          }
+        ]
+      },
+      {
+        "response": {
+          "content": "Paris is 18 degrees Celsius and cloudy. I have no weather data for Atlantis.",
+          "finish_reason": "stop",
+          "tool_calls": []
+        },
+        "retry_waits": [],
+        "approvals": [],
+        "outcomes": []
+      }
+    ],
+    "status": "ok",
+    "text": "Paris is 18 degrees Celsius and cloudy. I have no weather data for Atlantis."
+  },
+  "toolMessages": [
+    {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "{\"city\": \"Paris\", \"temperature\": 18.0, \"unit\": \"celsius\", \"condition\": \"cloudy\"}"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_2",
+      "content": "{\"error\": \"No weather data for 'Atlantis'. Known cities: Paris, Tokyo, London, New York, Sydney, Mumbai.\"}"
+    }
+  ],
+  "replays": {
+    "unchanged": {
+      "ok": true,
+      "drift": [],
+      "skipped": []
+    },
+    "changed": {
+      "ok": false,
+      "drift": [
+        "turn 1, call 1 (get_weather): output '{\"city\": \"Paris\", \"temperature\": 18.0, \"unit\": \"celsius\", \"condition\": \"cloudy\"}' -> '{\"city\": \"Paris\", \"temperature\": 21.0, \"unit\": \"celsius\", \"condition\": \"cloudy\"}'"
+      ],
+      "skipped": []
+    }
+  }
+}
