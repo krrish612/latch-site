@@ -1,5 +1,6 @@
 const PATHS = {
   out: "M3 9 9 3M4 3h5v5",
+  down: "M6 1v10M2 7l4 4 4-4",
   left: "M11 6H1M5 2 1 6l4 4",
   right: "M1 6h10M7 2l4 4-4 4",
 };

@@ -28,7 +28,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable} antialiased`}>
+    // Extensions add attributes to <html> before React loads. This covers those attributes only, not the page.
+    <html lang="en" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${mono.variable} antialiased`}>
       <body className="bg-paper font-sans text-base leading-[1.6] text-ink">{children}</body>
     </html>
   );

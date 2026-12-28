@@ -1,15 +1,16 @@
 export const REPO = "https://github.com/krrish612/Latch";
 export const X_URL = "https://x.com/KrrishTripathi2";
 export const CI_RUN = `${REPO}/actions/runs/52101637096`;
+export const LICENSE = `${REPO}/blob/main/LICENSE`;
 export const BUILD_LOG = `${REPO}/blob/main/docs/BUILD_LOG.md`;
-export const HEADLINE = "Python tool calling without the silent failures.";
+export const HEADLINE = "Run typed Python tools from an LLM, without silent failures.";
 
 export const SPECS = [
   ["Tests", "280 offline · net blocked"],
-  ["CI", "main · run 52101637096"],
+  ["CI", "main · 52101637096"],
   ["Lint", "ruff 0.17.8"],
   ["Types", "pyright 1.1.414"],
-  ["ADRs", "01–08 documented"],
+  ["SDK deps", "0 added by adapters"],
 ];
 
 export const FAULTS = [
@@ -27,7 +28,7 @@ export const FAULTS = [
   },
   {
     pr: 11,
-    failure: "The adapters ignored request_timeout_s (60s)",
+    failure: "The adapters ignored request_timeout_s\u00a0(60s)",
     fix: "Every provider call carries its own timeout, which overrides the client's.",
     proof: "Offline on groq 0.37.1, 12.5s overrode a client set to 180s.",
   },

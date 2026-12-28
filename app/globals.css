@@ -10,15 +10,22 @@
   --color-*: initial;
   --color-paper: #f4f1ea;
   --color-wash: #ece8df;
-  --color-ink: #141413;
-  --color-muted: #57534a;
+  --color-grid: #dfd9cc;
   --color-rule: #d2ccc0;
+  --color-ink: #141413;
+  --color-raised: #1c1c1a;
+  --color-bone: #e2ddd2;
+  --color-bone-dark: #292824;
+  --color-edge: #2e2d29;
+  --color-muted: #57534a;
   --color-signal: #b83227;
   --color-pass: #1b5e3f;
+  --color-amber: #a6631b;
   --color-code-dim: #9c9689;
   --color-code-string: #e27d60;
   --color-code-keyword: #8cb388;
   --color-code-number: #e0b46e;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -34,20 +41,30 @@ html {
 
 @layer base {
   :focus-visible {
-    outline: 1px solid var(--color-ink);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
+  .plate {
+    background: var(--color-ink);
+    color: var(--color-wash);
+  }
+  .plate ::selection {
+    background: var(--color-code-number);
+    color: var(--color-ink);
+  }
   .plate :focus-visible {
-    outline-color: var(--color-wash);
+    outline-color: var(--color-code-number);
     outline-offset: -4px;
   }
   a,
   button,
+  summary,
   tr {
     transition: color 140ms ease-out, background-color 140ms ease-out, opacity 140ms ease-out,
       text-decoration-color 140ms ease-out;
   }
-  button:not(:disabled) {
+  button:not(:disabled),
+  summary {
     cursor: pointer;
   }
   pre {
@@ -75,10 +92,267 @@ html {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  a,
-  button,
-  tr {
-    transition: none !important;
+/* Drafting-board grid behind the drawings. */
+@utility board {
+  border: 1px solid var(--color-ink);
+  background-image: linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+/* The bar under (or beside) the active tab. --n tabs, --i active. */
+.tab-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--n));
+  height: 3px;
+  transform: translateX(calc(var(--i) * 100%));
+}
+.tab-bar-y {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: calc(100% / var(--n));
+  transform: translateY(calc(var(--i) * 100%));
+}
+
+/* Skeletons: `.sk` turns a line of real text into a bar of the same size. */
+.sk {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+[data-loading="true"] .sk {
+  border-radius: 1px;
+  color: transparent;
+  background: var(--color-bone);
+}
+[data-loading="true"] .plate .sk,
+.plate [data-loading="true"] .sk {
+  background: var(--color-bone-dark);
+}
+[data-loading="true"] .sk * {
+  border-color: transparent;
+  color: transparent;
+  background: none;
+}
+
+.packet {
+  opacity: 0;
+}
+
+.signal {
+  stroke-dasharray: 5 100;
+  stroke-dashoffset: 5;
+  opacity: 0;
+}
+
+/* Without motion every drawing shows its finished state, so all animation lives in here. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .tab-bar,
+  .tab-bar-y {
+    transition: transform 260ms var(--ease-out);
+  }
+  .marker {
+    transition: transform 160ms var(--ease-out);
+  }
+
+  /* Hero entrance: finished within 600ms. */
+  .rise {
+    animation: rise 420ms var(--ease-out) both;
+    animation-delay: calc(var(--d, 0) * 60ms);
+  }
+  [data-loading="true"] .sk {
+    animation: pulse 400ms ease-in-out infinite alternate;
+  }
+  .inflight {
+    animation: pulse 400ms ease-in-out infinite alternate;
+  }
+  .lockdash {
+    animation: lockdash 600ms linear infinite;
+  }
+  .packet {
+    offset-rotate: 0deg;
+    animation: packet 1100ms var(--ease-out) both;
+  }
+  [data-reveal="in"] .retry-sweep {
+    animation: retry-sweep 2400ms linear 700ms both;
+  }
+  .fade {
+    animation: fade 200ms ease-out both;
+  }
+  .line {
+    animation: rise-small 240ms var(--ease-out) both;
+    animation-delay: calc(var(--d, 0) * 140ms);
+  }
+
+  /* reveal.tsx hides only what is still below the fold. */
+  [data-reveal="wait"] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  [data-reveal="in"] {
+    transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+  }
+  [data-reveal="in"] .draw {
+    stroke-dasharray: 1;
+    animation: draw 700ms var(--ease-out) both;
+    animation-delay: calc(300ms + var(--d, 0) * 160ms);
+  }
+  [data-reveal="in"] .grow,
+  .run .grow {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: grow var(--t, 600ms) linear both;
+    animation-delay: calc(var(--s, 0ms) + var(--d, 0) * 160ms);
+  }
+  [data-reveal="in"] .pop,
+  .run .pop {
+    animation: fade 200ms ease-out both;
+    animation-delay: calc(var(--s, 0ms) + var(--d, 0) * 160ms);
+  }
+
+  .signal {
+    animation: 9s linear infinite;
+  }
+  .signal-ok {
+    animation-name: signal-ok;
+  }
+  .signal-fault {
+    animation-name: signal-fault;
+  }
+  [data-paused="true"] .signal {
+    animation-play-state: paused;
+  }
+
+  .check {
+    stroke-dasharray: 1;
+    animation: draw 220ms ease-out both;
+  }
+  .sweep::before {
+    content: "";
+    position: absolute;
+    inset: 0 -6px;
+    background: var(--color-signal);
+    transform-origin: left;
+    animation: sweep 900ms var(--ease-out) both;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.6;
+  }
+}
+@keyframes lockdash {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+@keyframes packet {
+  0% {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes retry-sweep {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(261px);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes rise-small {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes sweep {
+  from {
+    transform: scaleX(0);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+/* One cycle: a clean call, then a faulty one. */
+@keyframes signal-ok {
+  0% {
+    stroke-dashoffset: 5;
+    opacity: 1;
+  }
+  46% {
+    stroke-dashoffset: -100;
+    opacity: 1;
+  }
+  46.1%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+@keyframes signal-fault {
+  0%,
+  50% {
+    stroke-dashoffset: 5;
+    opacity: 0;
+  }
+  50.1% {
+    stroke-dashoffset: 5;
+    opacity: 1;
+  }
+  96% {
+    stroke-dashoffset: -100;
+    opacity: 1;
+  }
+  96.1%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
   }
 }
