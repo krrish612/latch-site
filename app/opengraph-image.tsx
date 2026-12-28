@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { HOOK_A, HOOK_B, PIN } from "@/components/mark";
 import { HEADLINE } from "@/lib/content";
 
 export const alt = `Latch. ${HEADLINE}`;
@@ -36,23 +37,24 @@ export default async function Image() {
         }}
       >
         <div style={{ ...row, alignItems: "center", borderBottom: `2px solid ${INK}`, paddingBottom: 24 }}>
-          <svg width="44" height="44" viewBox="0 0 18 18">
-            <path d="M5 2v11h11" fill="none" stroke={INK} strokeWidth="1.5" />
-            <path d="M13 16V5H2" fill="none" stroke={SIGNAL} strokeWidth="1.5" />
+          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" strokeWidth="2">
+            <path d={HOOK_A} stroke={INK} />
+            <path d={HOOK_B} stroke={SIGNAL} />
+            <path d={PIN} stroke={INK} />
           </svg>
           <div style={{ display: "flex" }}>LATCH / v0.1</div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", fontFamily: "Serif", fontSize: 96, lineHeight: 1.05, letterSpacing: -2.4, whiteSpace: "nowrap" }}>
-          <div style={{ display: "flex" }}>Python tool calling</div>
+        <div style={{ display: "flex", flexDirection: "column", fontFamily: "Serif", fontSize: 108, lineHeight: 1.05, letterSpacing: -2.7, whiteSpace: "nowrap" }}>
+          <div style={{ display: "flex" }}>Run typed Python tools</div>
           <div style={{ display: "flex", alignItems: "baseline", gap: 24 }}>
-            <span>without the</span>
+            <span>without</span>
             <span style={{ fontFamily: "Italic", color: SIGNAL }}>silent</span>
             <span>failures.</span>
           </div>
         </div>
         <div style={{ ...row, borderTop: `1px solid ${INK}`, paddingTop: 24 }}>
           <div style={{ display: "flex" }}>github.com/krrish612/Latch</div>
-          <div style={{ display: "flex" }}>280 offline tests / 0 extra SDK deps / 8 ADRs</div>
+          <div style={{ display: "flex" }}>Open source / MIT / start in your terminal</div>
         </div>
       </div>
     ),

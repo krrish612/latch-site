@@ -16,7 +16,12 @@ export function CopyButton({ text, what, className = "" }: { text: string; what:
   }
 
   return (
-    <button type="button" onClick={copy} className={`label min-h-11 min-w-20 shrink-0 px-4 ${className}`}>
+    <button type="button" onClick={copy} className={`label inline-flex min-h-11 min-w-24 shrink-0 items-center justify-end gap-2 px-4 ${className}`}>
+      {label === "Copied" && (
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <path d="m1.5 6.5 3 3 6-7" pathLength="1" className="check" />
+        </svg>
+      )}
       <span aria-live="polite">{label}</span>
       <span className="sr-only"> {what}</span>
     </button>
