@@ -1,6 +1,6 @@
 # latch-site
 
-The launch page for [Latch](https://github.com/krrish612/Latch), a small Python layer that lets language models call typed Python functions. It is one static page, open source and non-commercial, built with Next.js 16, React 19, Tailwind CSS 4 and TypeScript.
+The launch page for [Latch](https://github.com/krrish612/Latch), a small Python layer that lets language models call typed Python functions. It is one static, non-commercial page built with Next.js 16, React 19, Tailwind CSS 4 and TypeScript.
 
 ## What's on the page
 
