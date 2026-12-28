@@ -1,17 +1,11 @@
 "use client";
 
 import { useSyncExternalStore, type MouseEvent } from "react";
-import { CANVAS, THEME_KEY } from "@/lib/theme";
+import { CANVAS, onRootChange, THEME_KEY } from "@/lib/theme";
 
 type Theme = keyof typeof CANVAS;
 
 const read = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-
-function subscribe(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
-  return () => observer.disconnect();
-}
 
 function apply(theme: Theme) {
   const root = document.documentElement;
@@ -27,7 +21,7 @@ function apply(theme: Theme) {
 
 /** The icons and thumb follow data-theme in CSS, so they are right before React loads. */
 export function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribe, read, () => "light" as Theme);
+  const theme = useSyncExternalStore(onRootChange, read, () => "light" as Theme);
 
   function toggle(event: MouseEvent<HTMLButtonElement>) {
     const next = read() === "dark" ? "light" : "dark";
