@@ -34,6 +34,13 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+:root {
+  color-scheme: light;
+  /* The strongest particle of each kind; the rest go down to 55% of it. See snowfall.tsx. */
+  --snow-flake: rgb(108 118 128 / 0.34);
+  --snow-dust: rgb(120 124 130 / 0.22);
+}
+
 /* Drafting Carbon. Every colour on the page is one of these tokens, so this block is the whole dark theme. */
 [data-theme="dark"] {
   color-scheme: dark;
@@ -52,10 +59,8 @@
   --color-pass: #56a378;
   --color-amber: #d89648;
   --color-on-accent: #121210;
-}
-
-:root {
-  color-scheme: light;
+  --snow-flake: rgb(240 237 230 / 0.6);
+  --snow-dust: rgb(228 232 238 / 0.32);
 }
 
 html {
@@ -148,6 +153,12 @@ html {
   width: 3px;
   height: calc(100% / var(--n));
   transform: translateY(calc(var(--i) * 100%));
+}
+
+/* Snow. The page loads with data-snow already set. */
+:root:not([data-snow="on"]) .snow,
+:root:not([data-snow="off"]) .snow-slash {
+  opacity: 0;
 }
 
 /* Theme switch. The page loads with data-theme already set. */
@@ -339,6 +350,9 @@ html {
     transition-delay: 160ms;
   }
 
+  .snow {
+    transition: opacity 220ms ease-out;
+  }
   .theme-thumb,
   .theme-toggle svg {
     transition: transform 260ms var(--ease-out);

@@ -9,6 +9,8 @@ import { SpecTable } from "@/components/spec-table";
 import { StateSchematic } from "@/components/state-schematic";
 import { SchemaCompiler, Scheduler, TimeoutTimeline, TracePipeline } from "@/components/subsystem-graphics";
 import { TerminalGuide } from "@/components/terminal-guide";
+import { SnowToggle } from "@/components/snow-toggle";
+import { Snowfall } from "@/components/snowfall";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TraceDemo } from "@/components/trace-demo";
 import { ADRS, BUILD_LOG, CI_RUN, LICENSE, PROVIDERS, REPO, SPECS, X_URL } from "@/lib/content";
@@ -77,12 +79,13 @@ function Section({ id, index, title, note, children }: {
 export default function Home() {
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-ink bg-paper">
-        <div className={`${shell} flex min-h-14 items-center justify-between gap-4`}>
+      <Snowfall />
+      <header className="sticky top-0 z-40 border-b border-ink bg-paper">
+        <div className={`${shell} flex min-h-14 items-center justify-between gap-2 sm:gap-4`}>
           <p className="flex items-center gap-3">
             <Mark />
             <span className="font-mono text-sm font-medium tracking-[0.08em]">LATCH</span>
-            <span className="font-mono text-xs text-muted">v0.1<span className="max-sm:hidden"> · open source</span></span>
+            <span className="font-mono text-xs text-muted max-[374px]:hidden">v0.1<span className="max-sm:hidden"> · open source</span></span>
           </p>
           <nav aria-label="Sections" className="max-lg:hidden">
             <ul className="flex gap-2">
@@ -93,8 +96,9 @@ export default function Home() {
               ))}
             </ul>
           </nav>
-          <div className="flex items-center gap-4 sm:gap-5">
-            <a href={REPO} className="label link flex min-h-11 items-center">GitHub<Arrow to="out" /></a>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <a href={REPO} className="label link flex min-h-11 items-center sm:mr-2">GitHub<Arrow to="out" /></a>
+            <SnowToggle />
             <ThemeToggle />
           </div>
         </div>
