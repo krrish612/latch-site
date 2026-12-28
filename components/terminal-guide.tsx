@@ -168,7 +168,7 @@ export function TerminalGuide() {
                         <div className="plate mt-3 border border-edge">
                           <div className="flex items-center justify-between border-b border-edge bg-raised pl-4">
                             <span className="font-mono text-xs text-code-dim">{file.name}: paste into Notepad and save</span>
-                            <CopyButton text={file.body} what={file.name} className="text-wash hover:bg-edge" />
+                            <CopyButton text={file.body} what={file.name} className="text-plate-ink hover:bg-edge" />
                           </div>
                           <pre tabIndex={0} aria-label={file.name} className="max-h-[30rem] overflow-auto px-4 py-3.5 font-mono text-[13px] leading-[1.7]"><code className="sk">{python(file.body)}</code></pre>
                         </div>

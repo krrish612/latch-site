@@ -44,7 +44,7 @@ export function CodeTabs() {
         <div className="plate min-w-0 border border-edge lg:col-span-8">
           <div className="flex items-center justify-between border-b border-edge bg-raised pl-4">
             <span className="font-mono text-xs text-code-dim">python</span>
-            <CopyButton key={active} text={code} what="code" className="text-wash hover:bg-edge" />
+            <CopyButton key={active} text={code} what="code" className="text-plate-ink hover:bg-edge" />
           </div>
           <div className="flex font-mono text-[13px] leading-[1.7]">
             <pre aria-hidden="true" className="shrink-0 pt-3.5 pb-10 pr-3 pl-4 text-right text-code-dim select-none">

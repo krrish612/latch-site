@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import { HEADLINE } from "@/lib/content";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const serif = Newsreader({
@@ -28,8 +29,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // Extensions add attributes to <html> before React loads. This covers those attributes only, not the page.
+    // The theme script and some extensions set attributes on <html> before React loads. This covers only those.
     <html lang="en" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${mono.variable} antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="bg-paper font-sans text-base leading-[1.6] text-ink">{children}</body>
     </html>
   );
