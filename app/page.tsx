@@ -9,6 +9,7 @@ import { SpecTable } from "@/components/spec-table";
 import { StateSchematic } from "@/components/state-schematic";
 import { SchemaCompiler, Scheduler, TimeoutTimeline, TracePipeline } from "@/components/subsystem-graphics";
 import { TerminalGuide } from "@/components/terminal-guide";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { TraceDemo } from "@/components/trace-demo";
 import { ADRS, BUILD_LOG, CI_RUN, LICENSE, PROVIDERS, REPO, SPECS, X_URL } from "@/lib/content";
 
@@ -59,15 +60,16 @@ function Section({ id, index, title, note, children }: {
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="border-t border-ink py-14 lg:py-20">
-      <div className="grid gap-x-8 gap-y-8 lg:grid-cols-12">
+    <section id={id} aria-labelledby={`${id}-title`} className="relative py-14 lg:py-20">
+      <Reveal section className="grid gap-x-8 gap-y-8 lg:grid-cols-12">
+        <span aria-hidden="true" className="section-rule absolute inset-x-0 top-0 h-px bg-ink" />
         <p className="label flex items-center gap-2.5 self-start text-muted lg:col-span-4"><Mark size={14} />{index}</p>
         <div className="lg:col-span-8">
           <h2 id={`${id}-title`} className="font-serif text-[2.5rem] leading-[1.02] tracking-[-0.025em] text-balance lg:text-[3.25rem]">{title}</h2>
           <p className="mt-4 max-w-[62ch] text-pretty text-muted">{note}</p>
         </div>
         <div className="min-w-0 lg:col-span-12">{children}</div>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -80,7 +82,7 @@ export default function Home() {
           <p className="flex items-center gap-3">
             <Mark />
             <span className="font-mono text-sm font-medium tracking-[0.08em]">LATCH</span>
-            <span className="font-mono text-xs text-muted">v0.1 · open source</span>
+            <span className="font-mono text-xs text-muted">v0.1<span className="max-sm:hidden"> · open source</span></span>
           </p>
           <nav aria-label="Sections" className="max-lg:hidden">
             <ul className="flex gap-2">
@@ -91,8 +93,12 @@ export default function Home() {
               ))}
             </ul>
           </nav>
-          <a href={REPO} className="label link flex min-h-11 items-center">GitHub<Arrow to="out" /></a>
+          <div className="flex items-center gap-4 sm:gap-5">
+            <a href={REPO} className="label link flex min-h-11 items-center">GitHub<Arrow to="out" /></a>
+            <ThemeToggle />
+          </div>
         </div>
+        <span aria-hidden="true" className="scroll-ruler absolute inset-x-0 -bottom-px h-0.5 bg-signal" />
       </header>
 
       <main className={shell}>
@@ -118,7 +124,7 @@ export default function Home() {
               <div style={rise(3)} className="rise mt-8 max-w-xl">
                 <div className="plate flex items-center justify-between border border-edge">
                   <pre tabIndex={0} aria-label="Clone command" className="min-w-0 overflow-x-auto py-3 pl-4 font-mono text-[13px]"><span aria-hidden="true" className="text-code-dim select-none">$ </span><code>{CLONE}</code></pre>
-                  <CopyButton text={CLONE} what="clone command" className="text-wash hover:bg-edge" />
+                  <CopyButton text={CLONE} what="clone command" className="text-plate-ink hover:bg-edge" />
                 </div>
                 <p className="mt-3 font-mono text-xs leading-5 text-muted">PyPI “latch” belongs to LatchBio. Clone from GitHub.</p>
                 <p className="font-mono text-xs leading-5">Free · Open source · Non-commercial project · MIT license</p>

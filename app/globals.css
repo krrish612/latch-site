@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme inline {
   --font-serif: var(--font-newsreader), Georgia, serif;
   --font-sans: var(--font-plex-sans), sans-serif;
@@ -13,6 +15,9 @@
   --color-grid: #dfd9cc;
   --color-rule: #d2ccc0;
   --color-ink: #141413;
+  --color-plate: #141413;
+  --color-plate-ink: #ece8df;
+  --color-plate-mark: #141413;
   --color-raised: #1c1c1a;
   --color-bone: #e2ddd2;
   --color-bone-dark: #292824;
@@ -21,6 +26,7 @@
   --color-signal: #b83227;
   --color-pass: #1b5e3f;
   --color-amber: #a6631b;
+  --color-on-accent: #ffffff;
   --color-code-dim: #9c9689;
   --color-code-string: #e27d60;
   --color-code-keyword: #8cb388;
@@ -28,8 +34,31 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html {
+/* Drafting Carbon. Every colour on the page is one of these tokens, so this block is the whole dark theme. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #121210;
+  --color-wash: #1a1a17;
+  --color-grid: #22211d;
+  --color-rule: #2e2d28;
+  --color-ink: #f0ede6;
+  --color-muted: #a8a296;
+  --color-plate: #0b0b0a;
+  --color-raised: #171714;
+  --color-edge: #2e2d28;
+  --color-bone: #262520;
+  --color-bone-dark: #252420;
+  --color-signal: #e06558;
+  --color-pass: #56a378;
+  --color-amber: #d89648;
+  --color-on-accent: #121210;
+}
+
+:root {
   color-scheme: light;
+}
+
+html {
   scroll-padding-top: 3.5rem;
   scrollbar-color: var(--color-muted) var(--color-paper);
 }
@@ -45,23 +74,25 @@ html {
     outline-offset: 2px;
   }
   .plate {
-    background: var(--color-ink);
-    color: var(--color-wash);
+    background: var(--color-plate);
+    color: var(--color-plate-ink);
   }
   .plate ::selection {
     background: var(--color-code-number);
-    color: var(--color-ink);
+    color: var(--color-plate-mark);
   }
   .plate :focus-visible {
     outline-color: var(--color-code-number);
     outline-offset: -4px;
   }
-  a,
-  button,
-  summary,
-  tr {
-    transition: color 140ms ease-out, background-color 140ms ease-out, opacity 140ms ease-out,
-      text-decoration-color 140ms ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    a,
+    button,
+    summary,
+    tr {
+      transition: color 140ms ease-out, background-color 140ms ease-out, opacity 140ms ease-out,
+        text-decoration-color 140ms ease-out;
+    }
   }
   button:not(:disabled),
   summary {
@@ -119,6 +150,38 @@ html {
   transform: translateY(calc(var(--i) * 100%));
 }
 
+/* Theme switch. The page loads with data-theme already set. */
+.theme-sun,
+[data-theme="dark"] .theme-moon {
+  color: var(--color-paper);
+}
+.theme-moon,
+[data-theme="dark"] .theme-sun {
+  color: var(--color-ink);
+}
+.theme-sun path,
+.theme-moon path {
+  stroke-dasharray: 1;
+}
+[data-theme="dark"] .theme-thumb {
+  transform: translateX(100%);
+}
+[data-theme="dark"] .theme-sun {
+  transform: rotate(-90deg);
+}
+[data-theme="dark"] .theme-sun path {
+  stroke-dashoffset: 0.5;
+}
+:root:not([data-theme="dark"]) .theme-moon {
+  transform: rotate(40deg);
+}
+/* The wipe replaces the browser's cross-fade. theme-toggle.tsx sets its centre and radius. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* Skeletons: `.sk` turns a line of real text into a bar of the same size. */
 .sk {
   box-decoration-break: clone;
@@ -143,10 +206,21 @@ html {
   opacity: 0;
 }
 
-.signal {
-  stroke-dasharray: 5 100;
-  stroke-dashoffset: 5;
+/* Moving parts are invisible until an animation below shows them. */
+.mover {
   opacity: 0;
+}
+.from-left,
+.gate {
+  transform-box: fill-box;
+  transform-origin: left;
+}
+.gate-open {
+  transform: scaleX(0.12);
+}
+.scroll-ruler {
+  transform: scaleX(0);
+  transform-origin: left;
 }
 
 /* Without motion every drawing shows its finished state, so all animation lives in here. */
@@ -176,12 +250,114 @@ html {
   .lockdash {
     animation: lockdash 600ms linear infinite;
   }
-  .packet {
+  [data-reveal="in"] .packet,
+  .run .packet {
     offset-rotate: 0deg;
-    animation: packet 1100ms var(--ease-out) both;
+    animation: packet 1100ms var(--ease-out) var(--s, 0ms) both;
   }
-  [data-reveal="in"] .retry-sweep {
-    animation: retry-sweep 2400ms linear 700ms both;
+  .run .recoil {
+    animation: recoil 320ms var(--ease-out) 1000ms;
+  }
+  [data-reveal="in"] .beam,
+  .run .beam {
+    animation: beam 500ms linear 700ms both;
+  }
+  [data-reveal="in"] .blink,
+  .run .blink {
+    animation: blink 500ms ease-in-out var(--s, 0ms) 2;
+  }
+  .gauge {
+    transition: transform 500ms var(--ease-out);
+  }
+
+  /* The clock in the timeout drawing: 12s stands for 60s, so one tool timeout (5s) lasts 1s. */
+  .timehead {
+    animation: timehead 12s linear infinite;
+  }
+  .lit {
+    animation: lit 12s linear var(--s) infinite;
+  }
+  .tool-loop {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: tool-loop 1s linear infinite;
+  }
+
+  /* Hero: one turn of the loop takes 7s. Stations are 15% apart; the percentages in the flow-*
+     keyframes are the distances along the paths in state-schematic.tsx. */
+  .blueprint {
+    stroke-dasharray: 1;
+    animation: draw 900ms var(--ease-out) both;
+    animation-delay: calc(var(--d, 0) * 40ms);
+  }
+  /* The minifier turns an animation shorthand without a name into "none", so each one is written in full. */
+  .flow {
+    offset-rotate: 45deg;
+  }
+  .flow-ok {
+    animation: flow-ok 7s linear 900ms infinite;
+  }
+  .flow-fault {
+    animation: flow-fault 7s linear 900ms infinite;
+  }
+  .flow-trace {
+    offset-rotate: 0deg;
+    animation: flow-trace 7s linear 900ms infinite;
+  }
+  .station-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: station-ring 7s linear infinite;
+    animation-delay: calc(900ms + var(--d) * 1050ms);
+  }
+  [data-paused="true"] :is(.flow, .station-ring, .lockdash, .timehead, .lit, .tool-loop) {
+    animation-play-state: paused;
+  }
+
+  /* Numbered sections: the rule draws, then the heading, note and content rise. */
+  [data-enter="wait"] > * {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  [data-enter="in"] > * {
+    transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+  }
+  [data-enter] > .section-rule {
+    opacity: 1;
+    transform-origin: left;
+  }
+  [data-enter="wait"] > .section-rule {
+    transform: scaleX(0);
+  }
+  [data-enter="in"] > .section-rule {
+    transition-duration: 800ms;
+  }
+  [data-enter="in"] > :nth-child(3) {
+    transition-delay: 80ms;
+  }
+  [data-enter="in"] > :nth-child(4) {
+    transition-delay: 160ms;
+  }
+
+  .theme-thumb,
+  .theme-toggle svg {
+    transition: transform 260ms var(--ease-out);
+  }
+  .theme-toggle path {
+    transition: stroke-dashoffset 260ms var(--ease-out);
+  }
+  .theme-fade,
+  .theme-fade * {
+    transition: color 180ms, background-color 180ms, border-color 180ms, fill 180ms, stroke 180ms !important;
+  }
+  ::view-transition-new(root) {
+    animation: wipe 450ms var(--ease-out);
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-ruler {
+      animation: ruler linear both;
+      animation-timeline: scroll(root);
+    }
   }
   .fade {
     animation: fade 200ms ease-out both;
@@ -215,19 +391,6 @@ html {
   .run .pop {
     animation: fade 200ms ease-out both;
     animation-delay: calc(var(--s, 0ms) + var(--d, 0) * 160ms);
-  }
-
-  .signal {
-    animation: 9s linear infinite;
-  }
-  .signal-ok {
-    animation-name: signal-ok;
-  }
-  .signal-fault {
-    animation-name: signal-fault;
-  }
-  [data-paused="true"] .signal {
-    animation-play-state: paused;
   }
 
   .check {
@@ -264,19 +427,6 @@ html {
   }
   100% {
     offset-distance: 100%;
-    opacity: 0;
-  }
-}
-@keyframes retry-sweep {
-  0% {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  95% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(261px);
     opacity: 0;
   }
 }
@@ -320,39 +470,149 @@ html {
     opacity: 0;
   }
 }
-/* One cycle: a clean call, then a faulty one. */
-@keyframes signal-ok {
-  0% {
-    stroke-dashoffset: 5;
+@keyframes wipe {
+  from {
+    clip-path: circle(0 at var(--wipe-x) var(--wipe-y));
+  }
+  to {
+    clip-path: circle(var(--wipe-r) at var(--wipe-x) var(--wipe-y));
+  }
+}
+@keyframes ruler {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes recoil {
+  20% {
+    transform: translateX(-7px);
+  }
+  55% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+@keyframes beam {
+  0%,
+  95% {
     opacity: 1;
   }
-  46% {
-    stroke-dashoffset: -100;
-    opacity: 1;
-  }
-  46.1%,
   100% {
-    stroke-dashoffset: -100;
+    opacity: 0;
+    transform: translateX(82px);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes timehead {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(396px);
+  }
+}
+@keyframes lit {
+  0% {
+    opacity: 1;
+  }
+  14%,
+  100% {
     opacity: 0;
   }
 }
-@keyframes signal-fault {
-  0%,
-  50% {
-    stroke-dashoffset: 5;
-    opacity: 0;
+@keyframes tool-loop {
+  from {
+    opacity: 1;
+    transform: scaleX(0);
   }
-  50.1% {
-    stroke-dashoffset: 5;
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes flow-ok {
+  0% {
+    offset-distance: 0%;
     opacity: 1;
   }
-  96% {
-    stroke-dashoffset: -100;
+  60% {
+    offset-distance: 29.4%;
+  }
+  78% {
+    offset-distance: 45.7%;
+  }
+  99% {
     opacity: 1;
   }
-  96.1%,
   100% {
-    stroke-dashoffset: -100;
+    offset-distance: 100%;
     opacity: 0;
+  }
+}
+@keyframes flow-fault {
+  0% {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  45% {
+    offset-distance: 16.5%;
+  }
+  60% {
+    offset-distance: 36.3%;
+  }
+  78% {
+    offset-distance: 59.3%;
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes flow-trace {
+  0%,
+  60% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  60.5% {
+    opacity: 1;
+  }
+  77% {
+    opacity: 1;
+  }
+  78%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes station-ring {
+  0% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  2%,
+  10% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  13%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
   }
 }

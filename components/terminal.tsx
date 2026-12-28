@@ -25,7 +25,7 @@ export function Terminal({ shell, run, out, what, venv, inRepo = true, script, p
     <div className="plate border border-edge">
       <div className="flex items-center justify-between border-b border-edge bg-raised pl-4">
         <span className="font-mono text-xs text-code-dim">{session} <span aria-hidden="true">/</span> {inRepo ? "Latch" : "~"}{phase === "running" && <span className="text-code-number"> · running…</span>}</span>
-        <CopyButton key={run} text={run} what={what} className="text-wash hover:bg-edge" />
+        <CopyButton key={run} text={run} what={what} className="text-plate-ink hover:bg-edge" />
       </div>
       <pre tabIndex={0} aria-label={what} className="max-h-[30rem] overflow-auto px-4 py-3.5 font-mono text-[13px] leading-[1.7]">
         {lines.map((line, i) => (

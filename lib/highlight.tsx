@@ -7,14 +7,14 @@ const COMMAND = /("(?:[^"\\\n]|\\.)*")|(#.*)|^(\S+)|(?<=\s)(-{1,2}[A-Za-z][\w-]*
 // Groups: an error field, a key, a string, a literal, punctuation.
 const JSON_TOKENS =
   /("is_error": true)|("(?:[^"\\]|\\.)*")(?=:)|("(?:[^"\\]|\\.)*")|(-?\b\d+(?:\.\d+)?\b|\b(?:true|false|null)\b)|([()[\]{}:,]+)/g;
-const JSON_COLORS = ["font-medium text-code-string", "text-code-keyword", "text-wash", "text-code-number", "text-code-dim"];
+const JSON_COLORS = ["font-medium text-code-string", "text-code-keyword", "text-plate-ink", "text-code-number", "text-code-dim"];
 const COLORS = ["text-code-string", "text-code-dim", "text-code-keyword", "text-code-number", "text-code-dim"];
 
 /** Inside a JSON string: the redacted key, and the error object the model reads. */
 const marks = (text: string) =>
   text.split(/(\[REDACTED\]|\{\\"error\\")/).map((part, i) => {
     if (i % 2 === 0) return part;
-    if (part === "[REDACTED]") return <mark key={i} className="bg-code-number px-1 text-ink">{part}</mark>;
+    if (part === "[REDACTED]") return <mark key={i} className="bg-code-number px-1 text-plate-mark">{part}</mark>;
     return <span key={i} className="font-medium text-code-string">{part}</span>;
   });
 
