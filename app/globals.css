@@ -119,16 +119,7 @@ html {
   transform: translateY(calc(var(--i) * 100%));
 }
 
-/* Skeletons. `.skeleton` is a free-standing block; `.sk` turns a line of real text into a bar of the same size. */
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1px;
-  background: var(--color-bone);
-}
-.skeleton-plate {
-  background: var(--color-bone-dark);
-}
+/* Skeletons: `.sk` turns a line of real text into a bar of the same size. */
 .sk {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -175,16 +166,6 @@ html {
   .rise {
     animation: rise 420ms var(--ease-out) both;
     animation-delay: calc(var(--d, 0) * 60ms);
-  }
-  .skeleton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, var(--color-wash), transparent);
-    animation: shimmer 1200ms linear infinite;
-  }
-  .skeleton-plate::after {
-    background: linear-gradient(90deg, transparent, var(--color-edge), transparent);
   }
   [data-loading="true"] .sk {
     animation: pulse 400ms ease-in-out infinite alternate;
@@ -263,14 +244,6 @@ html {
   }
 }
 
-@keyframes shimmer {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
 @keyframes pulse {
   to {
     opacity: 0.6;

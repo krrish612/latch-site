@@ -29,11 +29,6 @@ export function useSwitching(key: string) {
   return settled !== key && !reduced;
 }
 
-/** One bar or block. Size it with `className`. */
-export function Skeleton({ plate, className = "" }: { plate?: boolean; className?: string }) {
-  return <span aria-hidden="true" className={`skeleton block ${plate ? "skeleton-plate" : ""} ${className}`} />;
-}
-
 export function LoadingStatus({ on, children }: { on: boolean; children: string }) {
   return <span role="status" aria-live="polite" className="sr-only">{on ? children : ""}</span>;
 }
